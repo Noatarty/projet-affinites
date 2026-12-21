@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+{% block title %}Tuteurs – {{ parent() }}{% endblock %}
+{% block body %}
+    <h1>Tuteurs</h1>
+
+    <p class="outils">
+        <span>
+            Affichage :
+            <a href="{{ path('tuteur_index', app.request.query.all|merge({vue: 'tableau'})) }}">Tableau</a> |
+            <a href="{{ path('tuteur_index', app.request.query.all|merge({vue: 'cartes'})) }}">Cartes</a>
+        </span>
+        <a href="{{ path('tuteur_nouveau') }}">Nouveau tuteur</a>
+        <a href="{{ path('tuteur_recherche') }}">Rechercher un tuteur</a>
+    </p>
+
+    {% if vue == 'cartes' %}
+        {# Vue en cartes : la même carte que sur la page de détail, réutilisée dans une boucle #}
+        <div class="cartes">
+            {% for tuteur in tuteurs %}
+                <div>
+                    {{ include('partials/_tuteur_card.html.twig', {tuteur: tuteur}) }}
+                    <a href="{{ path('tuteur_show', {id: tuteur.id}) }}">Voir</a>
+                </div>
+            {% else %}
+                <p>Aucun tuteur</p>
+            {% endfor %}
+        </div>
+    {% else %}
+        {# tri : code de la colonne triable (null si la colonne n'est pas triable) #}
+        {% set colonnes = [
+            {libelle: 'Nom', tri: 'nom'},
+            {libelle: 'Prénom', tri: null},
+            {libelle: 'Entreprise', tri: 'entreprise'},
+            {libelle: 'Email', tri: null},
+            {libelle: 'Téléphone', tri: null},
+            {libelle: 'Nb étudiants', tri: 'nb_etudiants'},
+            {libelle: 'Actions', tri: null}
+        ] %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    {% for colonne in colonnes %}
+                        <th>
+                            {% if colonne.tri %}
+                                {# Un clic sur la colonne déjà triée inverse le sens ; les autres paramètres de l'URL sont conservés #}
+                                <a href="{{ path('tuteur_index', app.request.query.all|merge({
+                                    sort: colonne.tri,
+                                    dir: (sort == colonne.tri and dir == 'asc') ? 'desc' : 'asc'
+                                })) }}">
+                                    {{ colonne.libelle|upper }}
+                                    {% if sort == colonne.tri %}{{ dir == 'asc' ? '▲' : '▼' }}{% endif %}
+                                </a>
+                            {% else %}
+                                {{ colonne.libelle|upper }}
+                            {% endif %}
+                        </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for tuteur in tuteurs %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ tuteur.nom }}</td>
+                        <td>{{ tuteur.prenom }}</td>
+                        <td>{{ tuteur.entreprise }}</td>
+                        <td>{{ tuteur.email }}</td>
+                        <td>{{ tuteur.telephone|default('—') }}</td>
+                        <td>{{ tuteur.etudiants|length }}</td>
+                        <td><a href="{{ path('tuteur_show', {id: tuteur.id}) }}">Voir</a></td>
+                    </tr>
+                    {% if loop.last %}
+                        {# loop.length : nombre total d'éléments de la boucle, sans variable supplémentaire #}
+                        <tr class="total"><td colspan="8">{{ loop.length }} tuteur(s)</td></tr>
+                    {% endif %}
+                {% else %}
+                    <tr><td colspan="8">Aucun tuteur</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}

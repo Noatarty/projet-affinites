@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+{% import 'macros/ui.html.twig' as ui %}
+{% block title %}Sujets de stage – {{ parent() }}{% endblock %}
+{% block body %}
+    <h1>Sujets de stage</h1>
+
+    {# Formulaire GET : une recherche ne modifie rien, et l'URL obtenue reste partageable #}
+    <form method="get" action="{{ path('sujet_index') }}">
+        <label>Entreprise
+            <select name="entreprise">
+                <option value="">Toutes</option>
+                {% for e in entreprises %}
+                    {# L'option choisie reste sélectionnée après le filtrage #}
+                    <option value="{{ e }}" {{ e == entreprise ? 'selected' : '' }}>{{ e }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit">Filtrer</button>
+    </form>
+
+    {% if sujets|length == 0 %}
+        <p>Aucun sujet pour cette entreprise</p>
+    {% else %}
+        <p>{{ sujets|length }} sujet{{ sujets|length > 1 ? 's' : '' }}</p>
+
+        <div class="cartes">
+            {# Tri alphabétique dans la vue, avec une fonction fléchée #}
+            {% for s in sujets|sort((a, b) => a.sujet <=> b.sujet) %}
+                <article class="carte">
+                    <p>{{ ui.badge(s.sujet) }}</p>
+                    <p>Étudiant : {{ s.etudiant }}</p>
+                    <p>Tuteur : <a href="{{ path('tuteur_show', {id: s.tuteur_id}) }}">{{ s.tuteur }}</a> ({{ s.entreprise }})</p>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

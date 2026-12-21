@@ -1,0 +1,15 @@
+{# Carte d'un tuteur : simple fragment de HTML, qui n'étend aucun layout.
+   Le nom commence par un tiret bas par convention : c'est un morceau de page, pas une page.
+   Variables attendues : tuteur et libelles (correspondance code => libellé des compétences). #}
+{% import 'macros/ui.html.twig' as ui %}
+
+<article class="carte">
+    <h3>{{ tuteur.prenom }} {{ tuteur.nom }} <small>({{ tuteur|initiales }})</small></h3>
+    <p>{{ tuteur.entreprise }}</p>
+    <p><a href="mailto:{{ tuteur.email }}">{{ tuteur.email }}</a></p>
+    <p>{{ tuteur.telephone|tel }}</p>
+    <p>{{ ui.competences(tuteur.competences, libelles) }}</p>
+
+    {# Bloc vide : les pages qui utilisent {% embed %} peuvent y ajouter des actions (bouton « Contacter ») #}
+    {% block actions %}{% endblock %}
+</article>

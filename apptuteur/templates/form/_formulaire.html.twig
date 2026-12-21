@@ -1,0 +1,71 @@
+{# Formulaire d'inscription d'un tuteur.
+   Variables : valeurs (données saisies), civilites, secteurs, competences, langues (listes de choix). #}
+<form action="{{ path('tuteur_enregistrer') }}" method="post">
+    <label>Nom
+        <input type="text" name="nom" value="{{ valeurs.nom|default('') }}" required>
+    </label>
+
+    <label>Prénom
+        <input type="text" name="prenom" value="{{ valeurs.prenom|default('') }}" required>
+    </label>
+
+    <label>Email
+        <input type="email" name="email" value="{{ valeurs.email|default('') }}" required>
+    </label>
+
+    {# Boutons radio : ils partagent le même name, donc un seul choix possible #}
+    <fieldset>
+        <legend>Civilité</legend>
+        {% for code, libelle in civilites %}
+            <label class="en-ligne">
+                <input type="radio" name="civilite" value="{{ code }}"
+                       {{ valeurs.civilite|default('') == code ? 'checked' : '' }}>
+                {{ libelle }}
+            </label>
+        {% endfor %}
+    </fieldset>
+
+    <label>Secteur d'activité de l'entreprise
+        <select name="secteur">
+            <option value="">-- Choisir --</option>
+            {% for code, libelle in secteurs %}
+                <option value="{{ code }}" {{ valeurs.secteur|default('') == code ? 'selected' : '' }}>{{ libelle }}</option>
+            {% endfor %}
+        </select>
+    </label>
+
+    {# Cases à cocher : name="competences[]" pour recevoir un tableau côté PHP #}
+    <fieldset>
+        <legend>Domaines de compétence</legend>
+        {% for code, libelle in competences %}
+            <label>
+                <input type="checkbox" name="competences[]" value="{{ code }}"
+                       {{ code in valeurs.competences|default([]) ? 'checked' : '' }}>
+                {{ libelle }}
+            </label>
+        {% endfor %}
+    </fieldset>
+
+    <label>Langues parlées (Ctrl + clic pour en choisir plusieurs)
+        <select name="langues[]" multiple size="5">
+            {% for code, libelle in langues %}
+                <option value="{{ code }}" {{ code in valeurs.langues|default([]) ? 'selected' : '' }}>{{ libelle }}</option>
+            {% endfor %}
+        </select>
+    </label>
+
+    <label>Nombre maximum de stagiaires
+        <input type="number" name="max_stagiaires" min="1" max="5"
+               value="{{ valeurs.max_stagiaires|default('') }}">
+    </label>
+
+    <label>Disponible à partir du
+        <input type="date" name="disponibilite" value="{{ valeurs.disponibilite|default('') }}">
+    </label>
+
+    <label>Commentaire
+        <textarea name="commentaire" rows="4">{{ valeurs.commentaire|default('') }}</textarea>
+    </label>
+
+    <button type="submit">Enregistrer</button>
+</form>

@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+{% block title %}Recherche de tuteurs – {{ parent() }}{% endblock %}
+{% block body %}
+    <h1>Rechercher un tuteur</h1>
+    {# Formulaire GET : les critères apparaissent dans l'URL (les tableaux sont encodés competences%5B%5D=...) #}
+    <form action="{{ path('tuteur_verifier') }}" method="get">
+        <label>Nom
+            <input type="text" name="nom" value="{{ criteres.nom|default('') }}">
+        </label>
+
+        <fieldset>
+            <legend>Compétences (le tuteur doit toutes les avoir)</legend>
+            {% for code, libelle in competences %}
+                <label>
+                    <input type="checkbox" name="competences[]" value="{{ code }}"
+                           {{ code in criteres.competences|default([]) ? 'checked' : '' }}>
+                    {{ libelle }}
+                </label>
+            {% endfor %}
+        </fieldset>
+
+        <label>Langues (au moins une)
+            <select name="langues[]" multiple size="5">
+                {% for code, libelle in langues %}
+                    <option value="{{ code }}" {{ code in criteres.langues|default([]) ? 'selected' : '' }}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <button type="submit">Rechercher</button>
+    </form>
+
+    {# resultats vaut null tant qu'aucune recherche n'a été lancée #}
+    {% if resultats is not null %}
+        <h2>Résultats</h2>
+        {% if resultats|length > 0 %}
+            <table>
+                <thead>
+                    <tr><th>Nom</th><th>Prénom</th><th>Compétences</th><th>Langues</th></tr>
+                </thead>
+                <tbody>
+                    {% for tuteur in resultats %}
+                        <tr>
+                            <td>{{ tuteur.nom }}</td>
+                            <td>{{ tuteur.prenom }}</td>
+                            <td>
+                                {% for code in tuteur.competences %}
+                                    {{ competences[code]|default(code) }}{{ not loop.last ? ', ' : '' }}
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {% for code in tuteur.langues %}
+                                    {{ langues[code]|default(code) }}{{ not loop.last ? ', ' : '' }}
+                                {% endfor %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Aucun tuteur ne correspond à votre recherche.</p>
+        {% endif %}
+    {% endif %}
+
+    <p><a href="{{ path('tuteur_index') }}">← Retour à la liste des tuteurs</a></p>
+{% endblock %}

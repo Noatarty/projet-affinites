@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+{# parent() reprend le titre défini dans le layout (« App Tuteur ») #}
+{% block title %}Bonjour – {{ parent() }}{% endblock %}
+{% block body %}
+    {# Twig échappe {{ nom }} : une balise HTML saisie dans l'URL s'affiche en texte (protection contre la faille XSS) #}
+    <h1>Bonjour {{ nom }}</h1>
+    <p>Version en majuscules : {{ nom|upper }}</p>
+    <p>Première lettre en majuscule : {{ nom|lower|capitalize }}</p>
+    <p>Nombre de caractères : {{ nom|length }}</p>
+    {% if nom == 'Inconnu' %}
+        <p>Vous ne vous êtes pas présenté·e !</p>
+    {% else %}
+        <p>Ravi de vous rencontrer</p>
+    {% endif %}
+{% endblock %}
