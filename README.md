@@ -26,6 +26,7 @@ l'accès à la base est défini dans docker-compose.yml (variable DATABASE_URL),
 ## Ce qui n'as pas été fait par moi :
 
 - Les commentaires
+- Le script d'auto lancement 'entrypoint.sh'
 - La feuille de style
 - Les macros Twig pour le style
   
