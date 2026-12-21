@@ -1,0 +1,12 @@
+/apptuteur/vendor/
+
+/apptuteur/var/
+
+/apptuteur/.env.local
+/apptuteur/.env.local.php
+/apptuteur/.env.*.local
+
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
