@@ -1,0 +1,7 @@
+{# Carte d'un profil : fragment réutilisé sur la liste, et plus tard sur les autres pages.
+   Variable attendue : profil (objet Profil). Twig appelle les getters : profil.pseudo -> getPseudo(). #}
+<article class="carte">
+    <h3>{{ profil.pseudo }}</h3>
+    <p>{{ profil.age }} ans – {{ profil.ville }}</p>
+    <p>{{ profil.description }}</p>
+</article>

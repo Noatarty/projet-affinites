@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+{% block title %}Profil – Affinités{% endblock %}
+{# Ce template sert à la création et à la modification d'un profil.
+   Variables : titre, valeurs (saisies), erreurs (messages), action (nom de route),
+   parametres (paramètres de la route) et token_id (identifiant du jeton CSRF). #}
+{% block body %}
+    <h1>{{ titre }}</h1>
+
+    {% if erreurs|length > 0 %}
+        <ul class="erreurs">
+            {% for erreur in erreurs %}
+                <li>{{ erreur }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <form method="post" action="{{ path(action, parametres) }}">
+        {# Jeton CSRF : le serveur refuse le formulaire s'il est absent ou incorrect #}
+        <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
+
+        <label>Pseudo
+            <input name="pseudo" maxlength="50" required
+                   value="{{ valeurs.pseudo|default('') }}">
+        </label>
+
+        <label>Date de naissance
+            <input type="date" name="dateNaissance" required
+                   value="{{ valeurs.dateNaissance|default('') }}">
+        </label>
+
+        <label>Ville
+            <input name="ville" maxlength="100" required
+                   value="{{ valeurs.ville|default('') }}">
+        </label>
+
+        <label>Présentation
+            <textarea name="description" rows="5" required>{{ valeurs.description|default('') }}</textarea>
+        </label>
+
+        <button type="submit">Enregistrer</button>
+    </form>
+
+    <p><a href="{{ path('profil_index') }}">Retour à la liste</a></p>
+{% endblock %}

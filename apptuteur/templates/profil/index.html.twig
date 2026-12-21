@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{% block title %}Profils – Affinités{% endblock %}
+{% block body %}
+    <h1>Profils</h1>
+
+    {# Recherche : formulaire GET, les critères restent affichés après la recherche #}
+    <form method="get" action="{{ path('profil_index') }}">
+        <label>Ville
+            <input type="text" name="ville" value="{{ ville }}">
+        </label>
+        <label>Pseudo
+            <input type="text" name="pseudo" value="{{ pseudo }}">
+        </label>
+        <button type="submit">Rechercher</button>
+    </form>
+
+    <p><a href="{{ path('profil_nouveau') }}">Nouveau profil</a></p>
+
+    <div class="cartes">
+        {% for profil in profils %}
+            <div>
+                {{ include('profil/_carte.html.twig', {profil: profil}) }}
+                <a href="{{ path('profil_show', {id: profil.id}) }}">Voir</a>
+            </div>
+        {% else %}
+            <p>Aucun profil</p>
+        {% endfor %}
+    </div>
+{% endblock %}
