@@ -22,13 +22,13 @@ l'accès à la base est défini dans docker-compose.yml (variable DATABASE_URL),
 - <http://localhost:8000/profils> : liste des profils, recherche par ville et par pseudo, fiche, création et modification
 - <http://localhost:8000/tuteurs>, `/etudiants`, `/sujets` : pages issues des TP précédents
 - <http://localhost:8000/bonjour/John> : première page Twig
-- 
+  
 ## Ce qui n'as pas été fait par moi :
 
 - Les commentaires
 - La feuille de style
 - Les macros Twig pour le style
-- 
+  
 ## Commandes
 
 ### Recharger les profils
