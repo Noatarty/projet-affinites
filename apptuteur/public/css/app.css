@@ -218,3 +218,18 @@ button:hover,
     gap: 1rem;
     margin-bottom: 1rem;
 }
+
+.navbar .profil-courant {
+    margin-left: auto;
+    color: #fff;
+}
+
+.navbar .profil-courant form {
+    display: inline;
+}
+
+.navbar .profil-courant button {
+    padding: 0.2rem 0.6rem;
+    margin-left: 0.5rem;
+    background: rgba(255, 255, 255, 0.25);
+}

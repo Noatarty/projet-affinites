@@ -222,4 +222,15 @@ class ProfilController extends AbstractController
         $profil->setVille($valeurs['ville']);
         $profil->setDescription($valeurs['description']);
     }
+
+    /**
+     * Retrouve le profil courant à partir de l'identifiant en session.
+     */
+    private function profilCourant(Request $request, ProfilRepository $repo): ?Profil
+    {
+        $id = $request->getSession()->get('profil_id');
+        $profil = $id ? $repo->find($id) : null;
+
+        return ($profil && $profil->isActif()) ? $profil : null;
+    }
 }

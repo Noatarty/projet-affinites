@@ -20,6 +20,18 @@
         <a href="{{ path('etudiant_index') }}" class="{{ route == 'etudiant_index' ? 'actif' : '' }}">Étudiants</a>
         <a href="{{ path('sujet_index') }}" class="{{ route == 'sujet_index' ? 'actif' : '' }}">Sujets</a>
         <a href="{{ path('profil_index') }}" class="{{ route starts with 'profil_' ? 'actif' : '' }}">Profils</a>
+        {# profil courant, class pour le style css #}
+        <span class="profil-courant">
+            {% if app.session.get('profil_pseudo') %}
+                Connecté·e : <strong>{{ app.session.get('profil_pseudo') }}</strong>
+                <form method="post" action="{{ path('demo_deconnexion') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('demo_deconnexion') }}">
+                    <button type="submit">Changer de profil</button>
+                </form>
+            {% else %}
+                <a href="{{ path('demo_connexion') }}" class="{{ route == 'demo_connexion' ? 'actif' : '' }}">Choisir un profil</a>
+            {% endif %}
+        </span>
     </nav>
 
     <main class="contenu">
@@ -33,9 +45,6 @@
 
         {% block body %}{% endblock %}
     </main>
-
-    <footer>&copy; {{ 'now'|date('Y') }} – App Tuteur</footer>
-
     {% block javascripts %}{% endblock %}
 </body>
 </html>
