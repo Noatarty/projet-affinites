@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% block title %}Connexion{% endblock %}
+{% block body %}
+    <h1>Choisir un profil</h1>
+    {# Identifiant du profil courant, pour le repérer dans la liste #}
+    {% set courant = app.session.get('profil_id') %}
+
+    <div class="cartes">
+        {% for profil in profils %}
+            <div>
+                {{ include('profil/_carte.html.twig', {profil: profil}) }}
+                {% if profil.id == courant %}
+                    <p>profil courant</p>
+                {% endif %}
+                {# Un formulaire par profil avec jeton CSRF #}
+                <form method="post" action="{{ path('demo_choisir', {id: profil.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('demo_choisir') }}">
+                    <button type="submit">Se connecter</button>
+                </form>
+            </div>
+        {% else %}
+            <p>pas de profil courant</p>
+        {% endfor %}
+    </div>
+{% endblock %}
