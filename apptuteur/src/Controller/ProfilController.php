@@ -37,7 +37,7 @@ class ProfilController extends AbstractController
      * Fiche d'un profil. La contrainte <\d+> évite le conflit avec /profils/nouveau.
      */
     #[Route('/profils/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
-    public function show(int $id, ProfilRepository $repo): Response
+    public function show(int $id, Request $request, ProfilRepository $repo): Response
     {
         $profil = $repo->find($id);
         if (!$profil) {
@@ -46,6 +46,8 @@ class ProfilController extends AbstractController
 
         return $this->render('profil/show.html.twig', [
             'profil' => $profil,
+            // la vue décide d'afficher ou non le bouton d'envoi de coeur
+            'courant' => $this->profilCourant($request, $repo),
         ]);
     }
 

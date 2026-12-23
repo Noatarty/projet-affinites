@@ -6,6 +6,9 @@
     <h2>Présentation</h2>
     <p>{{ profil.description }}</p>
     <p>Inscrit le {{ profil.dateInscription|date('d/m/Y') }}</p>
+    {% if courant and courant.id != profil.id %}
+        {{ include('profil/_bouton_coeur.html.twig') }}
+    {% endif %}
     <p>
         <a class="btn" href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>
         <a href="{{ path('profil_index') }}">← Retour à la liste</a>
