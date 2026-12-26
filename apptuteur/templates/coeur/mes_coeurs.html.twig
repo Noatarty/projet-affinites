@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mes coeurs{% endblock %}
+{% block body %}
+    <h1>Mes coeurs</h1>
+
+    <h2>Mes matchs</h2>
+    <div class="cartes">
+        {% for coeur in matchs %}
+            <div>
+                {{ include('profil/_carte.html.twig', {profil: coeur.destinataire}) }}
+                <p><a href="{{ path('profil_show', {id: coeur.destinataire.id}) }}">Voir la fiche</a></p>
+            </div>
+        {% else %}
+            <p>Vous n'avez pas encore de match.</p>
+        {% endfor %}
+    </div>
+
+    <h2>Coeurs envoyés</h2>
+    <div class="cartes">
+        {% for coeur in envoyes %}
+            <div>
+                {{ include('profil/_carte.html.twig', {profil: coeur.destinataire}) }}
+                <p>Envoyé le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
+            </div>
+        {% else %}
+            <p>Vous n'avez encore envoyé aucun coeur.</p>
+        {% endfor %}
+    </div>
+
+    <h2>Coeurs reçus</h2>
+    <div class="cartes">
+        {% for coeur in recus %}
+            <div>
+                {{ include('profil/_carte.html.twig', {profil: coeur.emetteur}) }}
+                <p>Reçu le {{ coeur.dateEnvoi|date('d/m/Y à H:i') }}</p>
+                <p><a href="{{ path('profil_show', {id: coeur.emetteur.id}) }}">Voir la fiche</a></p>
+            </div>
+        {% else %}
+            <p>Vous n'avez encore reçu aucun coeur.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
