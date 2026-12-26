@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Repository;
+use App\Entity\Profil;
 
 use App\Entity\Coeur;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
