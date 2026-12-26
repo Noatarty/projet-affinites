@@ -7,7 +7,17 @@
     <p>{{ profil.description }}</p>
     <p>Inscrit le {{ profil.dateInscription|date('d/m/Y') }}</p>
     {% if courant and courant.id != profil.id %}
-        {{ include('profil/_bouton_coeur.html.twig') }}
+        {# match > envoyé > reçu #}
+        {% if match %}
+            <p><span class="badge badge-success">C'est un match !</span></p>
+        {% elseif envoye %}
+            <p><span class="badge badge-info">Vous lui avez envoyé un cœur</span></p>
+        {% elseif recu %}
+            <p><span class="badge badge-warning">Ce profil vous a envoyé un cœur</span></p>
+        {% endif %}
+        {% if not envoye %}
+            {{ include('profil/_bouton_coeur.html.twig') }}
+        {% endif %}
     {% endif %}
     <p>
         <a class="btn" href="{{ path('profil_modifier', {id: profil.id}) }}">Modifier</a>

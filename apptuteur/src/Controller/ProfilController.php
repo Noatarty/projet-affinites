@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Profil;
+use App\Repository\CoeurRepository;
 use App\Repository\ProfilRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -37,17 +38,27 @@ class ProfilController extends AbstractController
      * Fiche d'un profil. La contrainte <\d+> évite le conflit avec /profils/nouveau.
      */
     #[Route('/profils/{id<\d+>}', name: 'profil_show', methods: ['GET'])]
-    public function show(int $id, Request $request, ProfilRepository $repo): Response
+    public function show(int $id, Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
     {
         $profil = $repo->find($id);
         if (!$profil) {
             throw $this->createNotFoundException('Profil introuvable');
         }
+        $courant = $this->profilCourant($request, $repo);
+        // Etat relation entre courant et destinataire
+        $envoye = false;
+        $recu = false;
+        if ($courant && $courant->getId() !== $profil->getId()) {
+            $envoye = $coeurRepo->findOneBy(['emetteur' => $courant, 'destinataire' => $profil]) !== null;
+            $recu = $coeurRepo->findOneBy(['emetteur' => $profil, 'destinataire' => $courant]) !== null;
+        }
 
         return $this->render('profil/show.html.twig', [
             'profil' => $profil,
-            // la vue décide d'afficher ou non le bouton d'envoi de coeur
-            'courant' => $this->profilCourant($request, $repo),
+            'courant' => $courant,
+            'envoye' => $envoye,
+            'recu' => $recu,
+            'match' => $envoye && $recu,
         ]);
     }
 
