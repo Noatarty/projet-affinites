@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}App Tuteur{% endblock %}</title>
+    <title>{% block title %}Affinités{% endblock %}</title>
 
     {# asset() génère l'URL du fichier à partir du dossier public/ #}
     {% block stylesheets %}
@@ -15,10 +15,7 @@
     {% set route = app.request.attributes.get('_route') %}
 
     <nav class="navbar">
-        <a class="marque" href="{{ path('accueil') }}">App Tuteur</a>
-        <a href="{{ path('tuteur_index') }}" class="{{ route starts with 'tuteur_' ? 'actif' : '' }}">Tuteurs</a>
-        <a href="{{ path('etudiant_index') }}" class="{{ route == 'etudiant_index' ? 'actif' : '' }}">Étudiants</a>
-        <a href="{{ path('sujet_index') }}" class="{{ route == 'sujet_index' ? 'actif' : '' }}">Sujets</a>
+        <a class="marque" href="{{ path('accueil') }}">Affinités</a>
         <a href="{{ path('profil_index') }}" class="{{ route starts with 'profil_' and route != 'profil_decouvrir' ? 'actif' : '' }}">Profils</a>
         <a href="{{ path('profil_decouvrir') }}" class="{{ route == 'profil_decouvrir' ? 'actif' : '' }}">Découvrir</a>
         {% if app.session.get('profil_pseudo') %}

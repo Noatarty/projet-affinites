@@ -65,7 +65,7 @@ class SessionController extends AbstractController
         $session->remove('profil_id');
         $session->remove('profil_pseudo');
 
-        $this->addFlash('success', 'Deconnecter du profil.');
+        $this->addFlash('success', 'Déconnecté du profil.');
 
         return $this->redirectToRoute('demo_connexion');
     }

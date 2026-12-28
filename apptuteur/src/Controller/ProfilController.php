@@ -291,19 +291,6 @@ class ProfilController extends AbstractController
      */
     private function lireAge(string $saisie): ?int
     {
-        if ($saisie === '') {
-            return null;
-        }
-        if (strlen($saisie) > 3) {
-            return null;
-        }
-        for ($i = 0; $i < strlen($saisie); $i++) {
-            $car = $saisie[$i];
-            if ($car < '0' || $car > '9') {
-                return null;
-            }
-        }
-
-        return (int) $saisie;
+        return ctype_digit($saisie) && strlen($saisie) <= 3 ? (int) $saisie : null;
     }
 }

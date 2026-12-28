@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ profil.pseudo }} – Affinités{% endblock %}
+{% block title %}{{ profil.pseudo }}{% endblock %}
 {% block body %}
     <h1>{{ profil.pseudo }}</h1>
     {{ include('profil/_carte.html.twig', {profil: profil}) }}

@@ -3,5 +3,5 @@
 <article class="carte">
     <h3>{{ profil.pseudo }}</h3>
     <p>{{ profil.age }} ans – {{ profil.ville }}</p>
-    <p>{{ profil.description }}</p>
+    <p>{{ profil.description|slice(0, 80) }}{% if profil.description|length > 80 %}…{% endif %}</p>
 </article>
