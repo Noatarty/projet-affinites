@@ -18,6 +18,7 @@
         <a class="marque" href="{{ path('accueil') }}">Affinités</a>
         <a href="{{ path('profil_index') }}" class="{{ route starts with 'profil_' and route != 'profil_decouvrir' ? 'actif' : '' }}">Profils</a>
         <a href="{{ path('profil_decouvrir') }}" class="{{ route == 'profil_decouvrir' ? 'actif' : '' }}">Découvrir</a>
+        <a href="{{ path('stats_index') }}" class="{{ route == 'stats_index' ? 'actif' : '' }}">Statistiques</a>
         {% if app.session.get('profil_pseudo') %}
             <a href="{{ path('coeur_mes_coeurs') }}" class="{{ route == 'coeur_mes_coeurs' ? 'actif' : '' }}">Mes coeurs</a>
         {% endif %}
