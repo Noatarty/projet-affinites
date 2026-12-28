@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Profil;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\DBAL\Types\Types;
 
 /**
  * Requêtes sur les profils.
@@ -38,6 +39,45 @@ class ProfilRepository extends ServiceEntityRepository
         if ($pseudo !== '') {
             $qb->andWhere('p.pseudo LIKE :pseudo')
                ->setParameter('pseudo', '%' . $pseudo . '%');
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Profils actifs hors exclus, filtrés par ville et par âge (null ou vide = aucun filtre).
+     * @return Profil[]
+     */
+    public function decouvrir(array $exclus, string $ville, ?int $ageMin, ?int $ageMax): array
+    {
+        $aujourdhui = new \DateTimeImmutable('today');
+
+        $qb = $this->createQueryBuilder('p')
+            ->andWhere('p.actif = :actif')
+            ->setParameter('actif', true)
+            ->andWhere('p.id NOT IN (:exclus)')
+            ->setParameter('exclus', $exclus)
+            ->orderBy('p.dateInscription', 'DESC');
+
+        if ($ville !== '') {
+            // Même filtre que dans rechercher()
+            $qb->andWhere('p.ville = :ville')
+               ->setParameter('ville', $ville);
+        }
+
+        if ($ageMin !== null) {
+            // âge >= ageMin : né au plus tard il y a ageMin ans
+            $qb->andWhere('p.dateNaissance <= :neAvant')
+               ->setParameter('neAvant', $aujourdhui->modify("-{$ageMin} years"),
+                                Types::DATE_IMMUTABLE);
+        }
+
+        if ($ageMax !== null) {
+            // âge <= ageMax <=> né strictement après (aujourd'hui - (ageMax + 1) ans)
+            $age = $ageMax + 1;
+            $qb->andWhere('p.dateNaissance > :neApres')
+               ->setParameter('neApres', $aujourdhui->modify("-{$age} years"),
+                                Types::DATE_IMMUTABLE);
         }
 
         return $qb->getQuery()->getResult();

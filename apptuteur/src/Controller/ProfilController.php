@@ -246,4 +246,64 @@ class ProfilController extends AbstractController
 
         return ($profil && $profil->isActif()) ? $profil : null;
     }
+
+    /**
+     * Profils à découvrir : ni soi-même, ni ceux qui ont déjà reçu un coeur.
+     */
+    #[Route('/decouvrir', name: 'profil_decouvrir', methods: ['GET'])]
+    public function decouvrir(Request $request, ProfilRepository $repo, CoeurRepository $coeurRepo): Response
+    {
+        $courant = $this->profilCourant($request, $repo);
+        if (!$courant) {
+            $this->addFlash('error', "Connectez vous d'abord");
+
+            return $this->redirectToRoute('demo_connexion');
+        }
+        $ville = trim((string) $request->query->get('ville', ''));
+        $saisieMin = trim((string) $request->query->get('ageMin', ''));
+        $saisieMax = trim((string) $request->query->get('ageMax', ''));
+        $ageMin = $this->lireAge($saisieMin);
+        $ageMax = $this->lireAge($saisieMax);
+        $profils = [];
+        $erreur = null;
+        if ($ageMin !== null && $ageMax !== null && $ageMin > $ageMax) {
+            $erreur = "Age incorrect";
+        } else {
+            // La liste contient au moins l'identifiant courant
+            $exclus = [$courant->getId()];
+            foreach ($coeurRepo->findBy(['emetteur' => $courant]) as $coeur) {
+                $exclus[] = $coeur->getDestinataire()->getId();
+            }
+            $profils = $repo->decouvrir($exclus, $ville, $ageMin, $ageMax);
+        }
+
+        return $this->render('profil/decouvrir.html.twig', [
+            'profils' => $profils,
+            'erreur' => $erreur,
+            'ville' => $ville,
+            'ageMin' => $saisieMin,
+            'ageMax' => $saisieMax,
+        ]);
+    }
+
+    /**
+     * Convertit une saisie en int return null si la saisie est vide, not int ou > 3 chiffres.
+     */
+    private function lireAge(string $saisie): ?int
+    {
+        if ($saisie === '') {
+            return null;
+        }
+        if (strlen($saisie) > 3) {
+            return null;
+        }
+        for ($i = 0; $i < strlen($saisie); $i++) {
+            $car = $saisie[$i];
+            if ($car < '0' || $car > '9') {
+                return null;
+            }
+        }
+
+        return (int) $saisie;
+    }
 }

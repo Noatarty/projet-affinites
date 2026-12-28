@@ -19,7 +19,8 @@
         <a href="{{ path('tuteur_index') }}" class="{{ route starts with 'tuteur_' ? 'actif' : '' }}">Tuteurs</a>
         <a href="{{ path('etudiant_index') }}" class="{{ route == 'etudiant_index' ? 'actif' : '' }}">Étudiants</a>
         <a href="{{ path('sujet_index') }}" class="{{ route == 'sujet_index' ? 'actif' : '' }}">Sujets</a>
-        <a href="{{ path('profil_index') }}" class="{{ route starts with 'profil_' ? 'actif' : '' }}">Profils</a>
+        <a href="{{ path('profil_index') }}" class="{{ route starts with 'profil_' and route != 'profil_decouvrir' ? 'actif' : '' }}">Profils</a>
+        <a href="{{ path('profil_decouvrir') }}" class="{{ route == 'profil_decouvrir' ? 'actif' : '' }}">Découvrir</a>
         {% if app.session.get('profil_pseudo') %}
             <a href="{{ path('coeur_mes_coeurs') }}" class="{{ route == 'coeur_mes_coeurs' ? 'actif' : '' }}">Mes coeurs</a>
         {% endif %}
