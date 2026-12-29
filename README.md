@@ -1,4 +1,4 @@
-# Affinités, site de rencontres (Readme. generer par Copilot)
+# Affinités, site de rencontres
 
 ## Prérequis
 
@@ -7,54 +7,47 @@
 
 ## Lancer le projet
 
-Depuis le dossier du dépôt : docker compose up -d --build
+git clone <url-du-depot>
+cd projet-affinites
+docker compose up -d --build
+docker compose logs -f app (Attendre le message Application prête pour naviguer dessus
 
 Au premier démarrage, le conteneur app prépare tout seul l'application :
 installation des dépendances avec Composer, attente de MySQL, création des tables (migrations)
 et chargement des profils. 
+L'accès à la base est défini dans docker-compose.yml (variable DATABASE_URL), il n'y a donc pas de fichier .env.local à créer.
 
-Le site est prêt quand le message "Application prête" apparaît.
-
-l'accès à la base est défini dans docker-compose.yml (variable DATABASE_URL), il n'y a donc pas de fichier .env.local à créer.
-
-## Tester
-
-- <http://localhost:8000/profils> : liste des profils, recherche par ville et par pseudo, fiche, création et modification
-- <http://localhost:8000/tuteurs>, `/etudiants`, `/sujets` : pages issues des TP précédents
-- <http://localhost:8000/bonjour/John> : première page Twig
-  
-## Ce qui n'as pas été fait par moi :
-
-- Les commentaires
-- Le script d'auto lancement 'entrypoint.sh'
-- La feuille de style
-- Les macros Twig pour le style
-  
 ## Commandes
-
-### Recharger les profils
-docker exec -w /var/www/apptuteur symfony_app php bin/console app:charger-profils
+docker compose exec -w /var/www/apptuteur app php bin/console app:charger-profils
+docker compose exec -w /var/www/apptuteur app php bin/console debug:router
 
 ## Routes
-
-| Route | Chemin | Méthodes |
-|---|---|---|
-| `accueil` | `/` | GET |
-| `index` | `/index` | GET |
-| `bonjour` | `/bonjour/{nom}` | GET |
-| `calcul` | `/calcul/{nombre}` | GET |
-| `tuteur_index` | `/tuteurs` | GET |
-| `tuteur_show` | `/tuteurs/{id}` | GET |
-| `tuteur_nouveau` | `/tuteur/nouveau` | GET |
-| `tuteur_enregistrer` | `/tuteur/enregistrer` | POST |
-| `tuteur_recherche` | `/search_tuteur` | GET |
-| `tuteur_verifier` | `/search_tuteur/resultats` | GET |
-| `etudiant_index` | `/etudiants` | GET |
-| `sujet_index` | `/sujets` | GET |
-| `profil_index` | `/profils` | GET |
-| `profil_show` | `/profils/{id}` | GET |
-| `profil_nouveau` | `/profils/nouveau` | GET, POST |
-| `profil_modifier` | `/profils/{id}/modifier` | GET, POST |
+  tuteur_verifier      GET        /search_tuteur/resultats
+  accueil              ANY        /
+  index                ANY        /index
+  bonjour              ANY        /bonjour/{nom}
+  profil_index         GET        /profils
+  profil_show          GET        /profils/{id}
+  profil_nouveau       GET|POST   /profils/nouveau
+  profil_modifier      GET|POST   /profils/{id}/modifier
+  profil_decouvrir     GET        /decouvrir
+  demo_connexion       GET        /demo/connexion
+  demo_choisir         POST       /demo/connexion/{id}
+  demo_deconnexion     POST       /demo/deconnexion
+  stats_index          GET        /statistiques
+  sujet_index          GET        /sujets
+  tuteur_index         GET        /tuteurs
+  tuteur_show          GET        /tuteurs/{id}
+  calcul               ANY        /calcul/{nombre}
+  
+## Ce qui n'as pas été fait par moi :
+Etape 0: (Claude)
+- La mise au propre (style, commentaires) des TP 3 a 5 pour partir sur une base propre 
+- Le script d'auto lancement 'entrypoint.sh' et la configuration Dockerfile)
+- Les macros Twig pour le style
+- La feuille de style
+Pendant le projet :
+- Les commentaires (Copilot)
 
 ## Organisation du dépôt
 
@@ -64,9 +57,14 @@ docker/entrypoint.sh   démarrage : composer install, attente de MySQL, migratio
 nginx.conf             configuration Nginx (racine : apptuteur/public)
 apptuteur/             l'application Symfony
 
-## Choix techniques
+##  Choix techniques
 
-- PHP 8.3 et Symfony 7.4 LTS : PHP 8.1 trop ancien pour les versions récentes de Symfony.
-- Démarrage automatisé (`docker/entrypoint.sh`) : vendor/ n'est pas versionné et la base est vide, le conteneur prépare lui-même l'application pour que le lancement tienne en une commande.
-- Formulaires HTML écrits à la main avec jeton CSRF (comme dans les TP), validation faite côté serveur.
-- Jeu de démonstration par commande console et non par une route : une route GET ne doit pas modifier la base.
+Toute action qui modifie la base est un POST protégé par un jeton CSRF
+Contrainte unique (émetteur, destinataire) en base en plus de la vérification en PHP
+Age filtré par date de naissance, car l'âge n'est pas une colonne.
+Jeu de démonstration chargé par commande console, pas par une route.
+Démarrage automatisé par docker/entrypoint.sh.
+
+## Ce qui ne fonctionne pas ou reste limité
+Le profil courant est gardé en session (pas d'authentification) et est répéter plusieurs fois
+Il n'y as de pagination ni de blocage de profils (je n'ai pas eu le temps de faire les exos facultatifs)
